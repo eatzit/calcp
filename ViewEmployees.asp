@@ -3,17 +3,22 @@ If Session("adminLoggedIn") = False Then
 Response.Redirect "../unauth.htm"
 End If
 
-DSN = "DSN=Eatz;userid=;" 
- 	Set Conn = server.createobject("ADODB.Connection")
- 	Conn.open DSN 
+DSN = "DSN=Eatz;userid=;"
+	Set Conn = server.createobject("ADODB.Connection")
+	Conn.open DSN
 
+If Request.Form("MassActivate") = "Mass Activate" Then
+	For x = 1 to Request.Form("activate_emp").Count
+		Conn.Execute("UPDATE TblEmployee SET Active = True WHERE EmployeeID = " & CLng(Request.Form("activate_emp")(x)))
+	Next
+End If
 
 Set RSStore = server.createobject("ADODB.Recordset")
 	Store = "SELECT StoreDescription FROM TblStore Where NOT StoreID = 18 AND NOT StoreID = 14 AND NOT StoreID = 12 AND NOT StoreID = 21 AND NOT StoreID = 17 ORDER BY StoreDescription"
 	RSStore.Open Store, Conn
-	
-	'AND NOT StoreID = 34 
-	
+
+	'AND NOT StoreID = 34
+
 If NOT IsEmpty(Request.form("GO")) Then
 	Set RSStoreSelect = server.createobject("ADODB.Recordset")
 		StoreSelect = "SELECT Storenumber, StoreDescription FROM TblStore where Storedescription = '" & Request.form("Store") & "' "
@@ -23,7 +28,7 @@ Session("StoreDescription") = RSStoreselect("Storedescription")
 
 If Not ISEmpty(Session("EmpStoreNumber")) Then
 If Request.Form("SortOrder") = "Empnum" Then
- 			Set RSEmp = Server.CreateObject("ADODB.Recordset")
+			Set RSEmp = Server.CreateObject("ADODB.Recordset")
 			Employee = "SELECT employeeID, EmployeeNumber, DeptID, DeptID1, EmployeeNameLast, EmployeeNameFirst, RateofPay, Active, Temporary " _
 			&"FROM TblEmployee WHERE StoreNumber = " & Session("EmpStoreNumber") & " AND Active = True AND Temporary = False ORDER by EmployeeNumber"
 		RSEmp.Open Employee, Conn
@@ -33,7 +38,7 @@ If Request.form("SortOrder") = "alpha" Then
 			Employee = "SELECT employeeID, EmployeeNumber, DeptID, DeptID1, EmployeeNameLast, EmployeeNameFirst, RateofPay, Active, Temporary " _
 			&"FROM TblEmployee WHERE StoreNumber = " & Session("EmpStoreNumber") & " AND Active = True AND Temporary = False ORDER by EmployeeNameLast"
 		RSEmp.Open Employee, Conn
-SortOrder = 1	
+SortOrder = 1
 End If
 If Request.form("SortOrder") = "DeptAlpha" Then
 	Set RSEmp = Server.CreateObject("ADODB.Recordset")
@@ -53,7 +58,7 @@ If Request.form("SortOrder") = "Inactive" Then
 			&"FROM TblEmployee WHERE StoreNumber = " & Session("EmpStoreNumber") & " AND Active = False AND Temporary = False ORDER by RateofPay, EmployeeNameLast "
 		RSEmp.Open Employee, Conn
 end if
-Records = True		
+Records = True
 
 End If
 End If
@@ -63,9 +68,9 @@ If Request.QueryString("SortOrder") = 1 Then
 			Employee = "SELECT employeeID, EmployeeNumber, DeptID, DeptID1, EmployeeNameLast, EmployeeNameFirst, RateofPay, Active, Temporary " _
 			&"FROM TblEmployee WHERE StoreNumber = " & Session("EmpStoreNumber") & " AND Active = True AND Temporary = False ORDER by EmployeeNameLast"
 		RSEmp.Open Employee, Conn
-SortOrder = 1		
+SortOrder = 1
 End If
-Records = True		
+Records = True
 
 End If
 %>
@@ -96,7 +101,7 @@ A:active {
 TD.spectitle {
 	BORDER-BOTTOM: #9f9f9f 1px solid
 }
-TD.speccontent 
+TD.speccontent
 	BORDER-LEFT: #9f9f9f 1px solid; BORDER-BOTTOM: #9f9f9f 1px solid
 }
 </style>
@@ -139,7 +144,7 @@ TD.speccontent
             <option>
             <% Response.Write RSStore(0) %>
             </option>
-            <%         
+            <%
             RSStore.movenext
             loop
             %>
@@ -233,9 +238,9 @@ TD.speccontent
       <tr>
         <td width="75" align="center" style="border-bottom: 2 solid #800000"><font face="Arial" size="2" color="#800000"><b>Emp
           #</b></font></td>
-        <td width="100" align="center" style="border-bottom: 2 solid #800000"><font face="Arial" size="2" color="#800000"><b>Dept 
+        <td width="100" align="center" style="border-bottom: 2 solid #800000"><font face="Arial" size="2" color="#800000"><b>Dept
         # 1</b></font></td>
-        <td width="100" align="center" style="border-bottom: 2 solid #800000"><b><font face="Arial" size="2"><font face="Arial" size="2" color="#800000">Dept 
+        <td width="100" align="center" style="border-bottom: 2 solid #800000"><b><font face="Arial" size="2"><font face="Arial" size="2" color="#800000">Dept
         # 2</font></td>
         <td width="300" align="center" style="border-bottom: 2 solid #800000"><font face="Arial" size="2" color="#800000"><b>Employee
           Name</b></font></td>
@@ -243,11 +248,14 @@ TD.speccontent
           of Pay</b></font>&nbsp;</td>
         <td width="65" align="center" style="border-bottom: 2 solid #800000"><b><font face="Arial" size="2" color="#800000">Active</font></b></td>
         <td width="48" align="center" style="border-bottom: 2 solid #800000">&nbsp;</td>
+        <% If Request.Form("SortOrder") = "Inactive" Then %>
+        <td width="50" align="center" style="border-bottom: 2 solid #800000"><b><font face="Arial" size="2" color="#800000">Select</font></b></td>
+        <% End If %>
       </tr>
      <%
      If Not RSEmp.eof Then
      Do until RSEmp.EOF %>
-      
+
       <tr>
         <td width="75" align="center"><font face="Arial" size="2"><b><%Response.Write RSEmp("EmployeeNumber")%></b></font></td>
         <td width="100" align="center"><font face="Arial" size="2"><b><%Response.Write RSEmp("DeptID")%></b></font></td>
@@ -270,12 +278,17 @@ TD.speccontent
         <td width="48">
           <p align="center"><font face="Arial" size="2"><b><a href="EditEmployee.asp?EmpID=<%Response.Write RSEMP("Employeeid")%>&amp;Sortorder=<%Response.Write SortOrder%>">Edit</a></b></font>
           </td>
+        <% If Request.Form("SortOrder") = "Inactive" Then %>
+        <td width="50" align="center">
+          <input type="checkbox" name="activate_emp" value="<%Response.Write RSEmp("EmployeeID")%>">
+        </td>
+        <% End If %>
       </tr>
   <b><font face="Arial" size="2">
     <center>
       <%RSEmp.Movenext
       Loop
-		Else %>  
+		Else %>
  <tr>
         <td width="75" align="center">&nbsp;</td>
         <td width="100" align="center">&nbsp;</td>
@@ -289,6 +302,9 @@ TD.speccontent
           </td>
         <td width="48">
           </td>
+        <% If Request.Form("SortOrder") = "Inactive" Then %>
+        <td width="50"></td>
+        <% End If %>
       </tr>
     <center>
 
@@ -296,6 +312,14 @@ TD.speccontent
     </table>
     </center>
   </div>
+  <% If Request.Form("SortOrder") = "Inactive" Then %>
+    <p align="center">
+    <input type="hidden" name="GO" value="Submit">
+    <input type="hidden" name="Store" value="<%=Session("StoreDescription")%>">
+    <input type="hidden" name="SortOrder" value="Inactive">
+    <input type="submit" value="Mass Activate" name="MassActivate">
+    </p>
+  <% End If %>
 </form>
     </font></b>
     </td>
